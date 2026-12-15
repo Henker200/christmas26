@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mathematical Tree & Starlight Dedication</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;1,400;1,500&family=Space+Mono&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            overflow: hidden;
+            background-color: #03050d;
+            user-select: none;
+            touch-action: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #webgl-canvas {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1;
+        }
+
+        /* 顶部数学公式与全字母语言轮播 */
+        #top-header {
+            position: absolute;
+            top: 6%;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .math-annotation {
+            font-family: 'Cinzel', serif;
+            font-size: 0.68rem;
+            letter-spacing: 0.4em;
+            color: #d4a753;
+            opacity: 0.68;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        #title {
+            font-family: 'EB Garamond', serif;
+            font-style: italic;
+            font-weight: 500;
+            font-size: 3.4rem;
+            letter-spacing: 0.12em;
+            text-align: center;
+            padding: 0 20px;
+            
+            background: linear-gradient(
+                120deg, 
+                #caa052 0%, 
+                #fcedc2 28%, 
+                #ffffff 50%, 
+                #fcedc2 72%, 
+                #caa052 100%
+            );
+            background-size: 200% auto;
+            color: transparent;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: textShimmer 7s linear infinite;
+
+            filter: drop-shadow(0 0 25px rgba(235, 211, 155, 0.28));
+            opacity: 0.95;
+            transition: opacity 1.2s ease-in-out, transform 1.2s ease-in-out;
+        }
+
+        @keyframes textShimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        #title.fade-out {
+            opacity: 0;
+            transform: translateY(-4px);
+        }
+
+        .math-sub {
+            font-family: 'EB Garamond', serif;
+            font-style: italic;
+            font-size: 0.95rem;
+            letter-spacing: 0.22em;
+            color: #edd49e;
+            opacity: 0.55;
+            margin-top: 6px;
+        }
+
+        /* 树底寄语互动区：彻底透明无框 */
+        #bottom-dedication-container {
+            position: absolute;
+            bottom: 5%;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            pointer-events: auto;
+        }
+
+        #dedication-hint {
+            font-family: 'Cinzel', serif;
+            font-size: 0.58rem;
+            letter-spacing: 0.35em;
+            color: #d4a753;
+            opacity: 0;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            transition: opacity 0.8s ease;
+            pointer-events: none;
+        }
+
+        #dedication-input {
+            font-family: 'EB Garamond', serif;
+            font-style: italic;
+            font-size: 1.25rem;
+            letter-spacing: 0.16em;
+            color: #fff6e0;
+            opacity: 0.82;
+            text-align: center;
+            padding: 4px 16px;
+            outline: none !important;
+            border: none !important;
+            background: transparent !important;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            max-width: 85%;
+            min-height: 1.6em;
+            filter: drop-shadow(0 0 16px rgba(235, 211, 155, 0.4));
+        }
+
+        #dedication-input:hover {
+            opacity: 1;
+            filter: drop-shadow(0 0 20px rgba(255, 225, 160, 0.6));
+        }
+
+        #dedication-input:focus {
+            opacity: 1;
+            cursor: text;
+            background: transparent !important;
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            filter: drop-shadow(0 0 22px rgba(255, 235, 175, 0.8));
+        }
+
+        #share-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 14px;
+            padding: 6px 14px;
+            background: rgba(8, 14, 25, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 167, 83, 0.35);
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transform: translateY(8px);
+            pointer-events: none;
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        #share-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        #share-url-text {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.72rem;
+            color: #edd49e;
+            max-width: 260px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        #copy-btn {
+            font-family: 'Cinzel', serif;
+            font-size: 0.62rem;
+            letter-spacing: 0.18em;
+            color: #03050d;
+            background: #d4a753;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        #copy-btn:hover { background: #fff0c7; }
+
+        #copy-status-cue {
+            font-family: 'Cinzel', serif;
+            font-size: 0.58rem;
+            letter-spacing: 0.3em;
+            color: #d4a753;
+            margin-top: 6px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            text-transform: uppercase;
+        }
+
+        #copy-status-cue.show { opacity: 0.85; }
+
+        @media (max-width: 768px) {
+            #title { font-size: 2.2rem; }
+            .math-annotation { font-size: 0.6rem; }
+            .math-sub { font-size: 0.8rem; }
+            #dedication-input { font-size: 1.05rem; }
+            #share-url-text { max-width: 170px; }
+            #bottom-dedication-container { bottom: 4%; }
+        }
+    </style>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+</head>
+<body>
+
+    <!-- 1. 顶部：公式与西文全字母轮播 -->
+    <div id="top-header">
+        <div class="math-annotation">θ = n · 137.5077° · Fermat Spiral</div>
+        <div id="title">Merry Christmas</div>
+        <div class="math-sub">lim (t → ∞) · Φ = (1 + √5) / 2</div>
+    </div>
+
+    <!-- 2. 树底雪原留言与智能链接 -->
+    <div id="bottom-dedication-container">
+        <div id="dedication-hint">— Click text to write & pass this star —</div>
+        <div id="dedication-input" contenteditable="true" spellcheck="false" title="Click to write your message">— Write a starlight dedication —</div>
+        
+        <div id="share-card">
+            <span id="share-url-text"></span>
+            <button id="copy-btn">COPY</button>
+        </div>
+        <div id="copy-status-cue">Link Copied To Clipboard</div>
+    </div>
+
+    <div id="webgl-canvas"></div>
+
+    <script>
+        // ==========================================================
+        // --- 0. 隐形音乐引擎 ---
+        // ==========================================================
+        const AUDIO_URL = "winter story.mp3";
+        const audio = new Audio(AUDIO_URL);
+        audio.loop = true;
+        audio.preload = "auto";
+        audio.volume = 0;
+
+        let audioInitiated = false;
+        function seamlesslyStartMusic() {
+            if (audioInitiated) return;
+            audioInitiated = true;
+
+            audio.play().then(() => {
+                let vol = 0;
+                const fadeIn = setInterval(() => {
+                    vol += 0.03;
+                    if (vol >= 0.55) {
+                        audio.volume = 0.55;
+                        clearInterval(fadeIn);
+                    } else {
+                        audio.volume = vol;
+                    }
+                }, 100);
+            }).catch(() => {
+                audioInitiated = false;
+            });
+        }
+
+        ['pointerdown', 'touchstart', 'mousedown', 'keydown'].forEach(evt => {
+            window.addEventListener(evt, seamlesslyStartMusic, { once: true });
+        });
+
+        // ==========================================================
+        // --- 1. 纯字母语言轮播与智能链接识别 ---
+        // ==========================================================
+        const titleEl = document.getElementById('title');
+        const dedicationEl = document.getElementById('dedication-input');
+        const hintEl = document.getElementById('dedication-hint');
+        const shareCard = document.getElementById('share-card');
+        const shareUrlText = document.getElementById('share-url-text');
+        const copyBtn = document.getElementById('copy-btn');
+        const copyCue = document.getElementById('copy-status-cue');
+        const bottomContainer = document.getElementById('bottom-dedication-container');
+
+        const greetings = [
+            "Merry Christmas",
+            "Joyeux Noël",
+            "Feliz Navidad",
+            "Buon Natale",
+            "Frohe Weihnachten",
+            "Feliz Natal",
+            "Vrolijk Kerstfeest",
+            "God Jul",
+            "Felix Nativitas"
+        ];
+        let gIdx = 0;
+        setInterval(() => {
+            titleEl.classList.add('fade-out');
+            setTimeout(() => {
+                gIdx = (gIdx + 1) % greetings.length;
+                titleEl.innerText = greetings[gIdx];
+                titleEl.classList.remove('fade-out');
+            }, 1200);
+        }, 8500);
+
+        const params = new URLSearchParams(window.location.search);
+        let incomingMsg = params.get('msg');
+        let currentShareLink = window.location.href;
+
+        if (incomingMsg) {
+            try { incomingMsg = decodeURIComponent(incomingMsg); } catch(e) {}
+            dedicationEl.innerText = incomingMsg;
+            setTimeout(() => { hintEl.style.opacity = '0.55'; }, 2000);
+        }
+
+        function copyTextToClipboard(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                return navigator.clipboard.writeText(text);
+            } else {
+                const textArea = document.createElement("textarea");
+                textArea.value = text;
+                textArea.style.position = "fixed";
+                textArea.style.left = "-999999px";
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                return new Promise((resolve, reject) => {
+                    document.execCommand('copy') ? resolve() : reject();
+                    textArea.remove();
+                });
+            }
+        }
+
+        ['pointerdown', 'mousedown', 'touchstart'].forEach(evt => {
+            bottomContainer.addEventListener(evt, (e) => e.stopPropagation());
+        });
+
+        dedicationEl.addEventListener('focus', function() {
+            hintEl.style.opacity = '0';
+            shareCard.classList.remove('visible');
+            copyCue.classList.remove('show');
+            if (this.innerText.trim() === "— Write a starlight dedication —") {
+                this.innerText = "";
+            }
+        });
+
+        dedicationEl.addEventListener('blur', function() {
+            if (this.innerText.trim() === "") {
+                this.innerText = incomingMsg ? incomingMsg : "— Write a starlight dedication —";
+            }
+        });
+
+        dedicationEl.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                this.blur();
+
+                const text = this.innerText.trim();
+                const isLocal = window.location.protocol === 'file:';
+
+                if (isLocal) {
+                    // 本地测试提醒
+                    currentShareLink = `[Notice] Deploy index.html online (Netlify/Vercel) to share! ?msg=${encodeURIComponent(text)}`;
+                    shareUrlText.innerText = `Deploy online to share link!`;
+                    shareCard.classList.add('visible');
+                    copyCue.innerText = "Please host online to share via Web";
+                    copyCue.classList.add('show');
+                    setTimeout(() => copyCue.classList.remove('show'), 3500);
+                } else {
+                    // 正式公网环境：自动合成绝对网址
+                    const newUrl = new URL(window.location.origin + window.location.pathname);
+                    if (text && text !== "— Write a starlight dedication —") {
+                        newUrl.searchParams.set('msg', text);
+                    } else {
+                        newUrl.searchParams.delete('msg');
+                    }
+                    currentShareLink = newUrl.toString();
+                    window.history.replaceState(null, '', currentShareLink);
+
+                    shareUrlText.innerText = currentShareLink;
+                    shareCard.classList.add('visible');
+
+                    copyTextToClipboard(currentShareLink).then(() => {
+                        copyCue.innerText = "Link Copied To Clipboard!";
+                        copyCue.classList.add('show');
+                        setTimeout(() => copyCue.classList.remove('show'), 2500);
+                    }).catch(() => {
+                        copyCue.innerText = "Click 'COPY' Button Below";
+                        copyCue.classList.add('show');
+                    });
+                }
+            }
+        });
+
+        copyBtn.addEventListener('click', () => {
+            copyTextToClipboard(currentShareLink).then(() => {
+                copyCue.innerText = "Copied Successfully!";
+                copyCue.classList.add('show');
+                setTimeout(() => copyCue.classList.remove('show'), 2000);
+            });
+        });
+
+        // ==========================================
+        // --- 2. 3D WebGL 引擎渲染管线 ---
+        // ==========================================
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x03050d, 0.018);
+
+        const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.01, 1000);
+        camera.position.set(0, 3.2, 35);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.0;
+        document.getElementById('webgl-canvas').appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.maxDistance = 55;
+        controls.minDistance = 18;
+        controls.target.set(0, 2.5, 0);
+        controls.maxPolarAngle = Math.PI / 2 - 0.02;
+        controls.autoRotate = true;
+        controls.autoRotateSpeed = 0.35;
+
+        const renderScene = new THREE.RenderPass(scene, camera);
+        const bloomPass = new THREE.UnrealBloomPass(
+            new THREE.Vector2(window.innerWidth, window.innerHeight),
+            0.85, 0.45, 0.4
+        );
+        const composer = new THREE.EffectComposer(renderer);
+        composer.addPass(renderScene);
+        composer.addPass(bloomPass);
+
+        function createBrushTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 64; canvas.height = 64;
+            const ctx = canvas.getContext('2d');
+            ctx.translate(32, 32);
+            ctx.rotate(Math.PI / 4);
+            const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, 26);
+            grad.addColorStop(0, 'rgba(255,250,230,0.9)');
+            grad.addColorStop(0.45, 'rgba(235,205,140,0.4)');
+            grad.addColorStop(0.85, 'rgba(180,140,90,0.08)');
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = grad;
+            ctx.scale(1.7, 0.7);
+            ctx.beginPath();
+            ctx.arc(0, 0, 20, 0, Math.PI * 2);
+            ctx.fill();
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        function createGlowDotTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 32; canvas.height = 32;
+            const ctx = canvas.getContext('2d');
+            const grad = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
+            grad.addColorStop(0, 'rgba(255,255,255,1)');
+            grad.addColorStop(0.35, 'rgba(255,235,170,0.7)');
+            grad.addColorStop(0.75, 'rgba(255,210,120,0.15)');
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 32, 32);
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        // 3D 黄金螺旋树
+        const treeGroup = new THREE.Group();
+        treeGroup.position.y = -5.5;
+
+        const strokeCount = 3800;
+        const treeGeo = new THREE.BufferGeometry();
+        const positions = new Float32Array(strokeCount * 3);
+        const colors = new Float32Array(strokeCount * 3);
+        const baseColors = [];
+        const originalPositions = [];
+
+        const treeH = 17;
+        const maxR = 6.2;
+        const PHI = (1 + Math.sqrt(5)) / 2;
+
+        const cGold     = new THREE.Color('#e0b35a');
+        const cAmber    = new THREE.Color('#b86828');
+        const cForest   = new THREE.Color('#0c3620');
+        const cNightSky = new THREE.Color('#0f2638');
+
+        for (let i = 0; i < strokeCount; i++) {
+            const p = i / strokeCount;
+            const y = p * treeH;
+            const r = Math.pow(1 - (y / treeH), 1.15) * maxR;
+
+            const theta = i * PHI * Math.PI * 2;
+            const radiusOffset = r * (0.35 + 0.65 * Math.sqrt(Math.random()));
+
+            const x = Math.cos(theta) * radiusOffset;
+            const z = Math.sin(theta) * radiusOffset;
+
+            positions[i * 3] = x;
+            positions[i * 3 + 1] = y;
+            positions[i * 3 + 2] = z;
+
+            originalPositions.push({ x, y, z, theta, p, phase: Math.random() * Math.PI * 2 });
+
+            const baseCol = new THREE.Color();
+            if (Math.random() < 0.42) {
+                baseCol.copy(cGold).lerp(cAmber, Math.random() * 0.4);
+            } else {
+                baseCol.copy(cForest).lerp(cNightSky, Math.random() * 0.4);
+            }
+            baseColors.push(baseCol);
+
+            colors[i * 3] = baseCol.r;
+            colors[i * 3 + 1] = baseCol.g;
+            colors[i * 3 + 2] = baseCol.b;
+        }
+
+        treeGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        treeGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const treeMat = new THREE.PointsMaterial({
+            size: 0.85,
+            map: createBrushTexture(),
+            transparent: true,
+            opacity: 0.82,
+            vertexColors: true,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+        });
+
+        treeGroup.add(new THREE.Points(treeGeo, treeMat));
+
+        // 顶星
+        const star = new THREE.Mesh(
+            new THREE.IcosahedronGeometry(0.65, 1),
+            new THREE.MeshBasicMaterial({ color: 0xffeed1 })
+        );
+        star.position.set(0, treeH + 0.2, 0);
+        treeGroup.add(star);
+
+        // 星河螺旋带
+        const streamCount = 500;
+        const streamGeo = new THREE.BufferGeometry();
+        const streamPositions = new Float32Array(streamCount * 3);
+        const streamColors = new Float32Array(streamCount * 3);
+        const streamParams = [];
+
+        for (let i = 0; i < streamCount; i++) {
+            streamParams.push({
+                strand: i % 4,
+                progress: (i / streamCount),
+                speed: 0.08 + Math.random() * 0.04
+            });
+            streamColors[i * 3] = 1.0; streamColors[i * 3 + 1] = 0.92; streamColors[i * 3 + 2] = 0.75;
+        }
+
+        streamGeo.setAttribute('position', new THREE.BufferAttribute(streamPositions, 3));
+        streamGeo.setAttribute('color', new THREE.BufferAttribute(streamColors, 3));
+
+        const lightStream = new THREE.Points(streamGeo, new THREE.PointsMaterial({
+            size: 0.45,
+            map: createGlowDotTexture(),
+            transparent: true,
+            opacity: 0.9,
+            vertexColors: true,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+        }));
+        treeGroup.add(lightStream);
+        scene.add(treeGroup);
+
+        // ==========================================
+        // --- 2. 真实雪原地形与自然金光漫射（杜绝硬边） ---
+        // ==========================================
+        scene.add(new THREE.AmbientLight(0x101b33, 1.4));
+
+        // 柔和起伏雪原地形
+        const groundGeo = new THREE.PlaneGeometry(90, 90, 100, 100);
+        groundGeo.rotateX(-Math.PI / 2);
+        const posAttr = groundGeo.attributes.position;
+        const groundColors = new Float32Array(posAttr.count * 3);
+
+        const cDeepSnow = new THREE.Color('#070e1c');
+        const cWarmGlow = new THREE.Color('#2e2413');
+
+        for (let i = 0; i < posAttr.count; i++) {
+            const x = posAttr.getX(i);
+            const z = posAttr.getZ(i);
+
+            // 柔和微雪丘
+            let y = Math.sin(x * 0.08) * Math.cos(z * 0.08) * 0.5 + Math.sin(x * 0.2 + z * 0.15) * 0.12;
+            const dist = Math.sqrt(x * x + z * z);
+            if (dist < 10) y *= (dist / 10);
+            posAttr.setY(i, y);
+
+            // 顶点颜色渐变漫射：树底自然泛着香槟金色暖意，边缘与夜雪无缝融合，绝无生硬切面！
+            const glowFactor = Math.max(0, 1 - dist / 11);
+            const vertCol = cDeepSnow.clone().lerp(cWarmGlow, glowFactor * 0.85);
+            groundColors[i * 3]     = vertCol.r;
+            groundColors[i * 3 + 1] = vertCol.g;
+            groundColors[i * 3 + 2] = vertCol.b;
+        }
+        groundGeo.setAttribute('color', new THREE.BufferAttribute(groundColors, 3));
+        groundGeo.computeVertexNormals();
+
+        const groundMesh = new THREE.Mesh(
+            groundGeo,
+            new THREE.MeshStandardMaterial({ 
+                vertexColors: true,
+                roughness: 0.95, 
+                metalness: 0.02 
+            })
+        );
+        groundMesh.position.y = -6.0;
+        scene.add(groundMesh);
+
+        // 落雪
+        const snowCount = 4200;
+        const snowGeo = new THREE.BufferGeometry();
+        const snowPositions = new Float32Array(snowCount * 3);
+        const snowParams = [];
+
+        for (let i = 0; i < snowCount; i++) {
+            snowPositions[i * 3]     = (Math.random() - 0.5) * 65;
+            snowPositions[i * 3 + 1] = Math.random() * 50 - 15;
+            snowPositions[i * 3 + 2] = (Math.random() - 0.5) * 65;
+
+            snowParams.push({
+                speedY: 0.045 + Math.random() * 0.065,
+                swaySpeed: 0.8 + Math.random() * 1.5,
+                swayRadius: 0.016 + Math.random() * 0.03,
+                angle: Math.random() * Math.PI * 2
+            });
+        }
+        snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPositions, 3));
+        const snowSystem = new THREE.Points(snowGeo, new THREE.PointsMaterial({
+            color: 0xffffff, size: 0.38, map: createGlowDotTexture(),
+            transparent: true, opacity: 0.58, blending: THREE.AdditiveBlending, depthWrite: false
+        }));
+        scene.add(snowSystem);
+
+        // 渲染循环
+        const clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const delta = clock.getDelta();
+            const elapsed = clock.getElapsedTime();
+
+            const tColors = treeGeo.attributes.color.array;
+            const tPos = treeGeo.attributes.position.array;
+            for (let i = 0; i < strokeCount; i++) {
+                const idx = i * 3;
+                const orig = originalPositions[i];
+                const baseC = baseColors[i];
+
+                const wave = Math.sin(orig.y * 0.7 - elapsed * 2.2 + orig.theta * 0.8);
+                const brightness = THREE.MathUtils.mapLinear(wave, -1, 1, 0.8, 1.45);
+
+                tColors[idx]     = Math.min(baseC.r * brightness, 1.0);
+                tColors[idx + 1] = Math.min(baseC.g * brightness, 1.0);
+                tColors[idx + 2] = Math.min(baseC.b * brightness, 1.0);
+
+                const sway = Math.sin(elapsed * 1.8 + orig.phase) * 0.025;
+                tPos[idx] = orig.x + sway;
+                tPos[idx + 2] = orig.z + sway;
+            }
+            treeGeo.attributes.color.needsUpdate = true;
+            treeGeo.attributes.position.needsUpdate = true;
+
+            const sPos = streamGeo.attributes.position.array;
+            for (let i = 0; i < streamCount; i++) {
+                const idx = i * 3;
+                const p = streamParams[i];
+
+                p.progress += p.speed * delta;
+                if (p.progress > 1.0) p.progress = 0;
+
+                const curY = p.progress * treeH;
+                const curR = Math.pow(1 - (curY / treeH), 1.15) * maxR * 1.03;
+                const curTheta = p.progress * Math.PI * 9 + (p.strand * Math.PI / 2);
+
+                sPos[idx]     = Math.cos(curTheta) * curR;
+                sPos[idx + 1] = curY;
+                sPos[idx + 2] = Math.sin(curTheta) * curR;
+            }
+            streamGeo.attributes.position.needsUpdate = true;
+
+            const snPos = snowGeo.attributes.position.array;
+            for (let i = 0; i < snowCount; i++) {
+                const idx = i * 3;
+                const p = snowParams[i];
+                snPos[idx + 1] -= p.speedY;
+                snPos[idx]     += Math.sin(elapsed * p.swaySpeed + p.angle) * p.swayRadius;
+                snPos[idx + 2] += Math.cos(elapsed * p.swaySpeed + p.angle) * p.swayRadius;
+
+                if (snPos[idx + 1] < -15) {
+                    snPos[idx + 1] = 30;
+                    snPos[idx]     = (Math.random() - 0.5) * 65;
+                    snPos[idx + 2] = (Math.random() - 0.5) * 65;
+                }
+            }
+            snowGeo.attributes.position.needsUpdate = true;
+
+            controls.update();
+            composer.render();
+        }
+
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            composer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
