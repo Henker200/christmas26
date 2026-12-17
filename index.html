@@ -7,7 +7,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;1,400;1,500&family=Space+Mono&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=EB+Garamond:ital,wght@0,400;1,400;1,500&display=swap" rel="stylesheet">
 
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -96,10 +96,10 @@
             margin-top: 6px;
         }
 
-        /* 树底寄语互动区：彻底透明无框 */
+        /* 树底雪原寄语区：绝对纯净、无任何边框黑框 */
         #bottom-dedication-container {
             position: absolute;
-            bottom: 5%;
+            bottom: 5.5%;
             width: 100%;
             display: flex;
             flex-direction: column;
@@ -111,11 +111,11 @@
 
         #dedication-hint {
             font-family: 'Cinzel', serif;
-            font-size: 0.58rem;
+            font-size: 0.55rem;
             letter-spacing: 0.35em;
             color: #d4a753;
             opacity: 0;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             text-transform: uppercase;
             transition: opacity 0.8s ease;
             pointer-events: none;
@@ -124,10 +124,10 @@
         #dedication-input {
             font-family: 'EB Garamond', serif;
             font-style: italic;
-            font-size: 1.25rem;
+            font-size: 1.28rem;
             letter-spacing: 0.16em;
             color: #fff6e0;
-            opacity: 0.82;
+            opacity: 0.85;
             text-align: center;
             padding: 4px 16px;
             outline: none !important;
@@ -136,8 +136,7 @@
             cursor: pointer;
             transition: all 0.4s ease;
             max-width: 85%;
-            min-height: 1.6em;
-            filter: drop-shadow(0 0 16px rgba(235, 211, 155, 0.4));
+            filter: drop-shadow(0 0 16px rgba(235, 211, 155, 0.35));
         }
 
         #dedication-input:hover {
@@ -148,81 +147,34 @@
         #dedication-input:focus {
             opacity: 1;
             cursor: text;
-            background: transparent !important;
-            border: none !important;
-            outline: none !important;
-            box-shadow: none !important;
-            filter: drop-shadow(0 0 22px rgba(255, 235, 175, 0.8));
+            filter: drop-shadow(0 0 24px rgba(255, 235, 175, 0.8));
         }
 
-        #share-card {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-top: 14px;
-            padding: 6px 14px;
-            background: rgba(8, 14, 25, 0.7);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(212, 167, 83, 0.35);
-            border-radius: 20px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
-            opacity: 0;
-            transform: translateY(8px);
-            pointer-events: none;
-            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        #share-card.visible {
-            opacity: 1;
-            transform: translateY(0);
-            pointer-events: auto;
-        }
-
-        #share-url-text {
-            font-family: 'Space Mono', monospace;
-            font-size: 0.72rem;
-            color: #edd49e;
-            max-width: 260px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        #copy-btn {
-            font-family: 'Cinzel', serif;
-            font-size: 0.62rem;
-            letter-spacing: 0.18em;
-            color: #03050d;
-            background: #d4a753;
-            border: none;
-            padding: 4px 10px;
-            border-radius: 12px;
-            cursor: pointer;
-            transition: background 0.3s ease;
-        }
-
-        #copy-btn:hover { background: #fff0c7; }
-
-        #copy-status-cue {
+        /* 回车后的极简微光提示（仅有一行雅致的字，无任何框） */
+        #sealed-cue {
             font-family: 'Cinzel', serif;
             font-size: 0.58rem;
-            letter-spacing: 0.3em;
+            letter-spacing: 0.38em;
             color: #d4a753;
-            margin-top: 6px;
+            margin-top: 8px;
             opacity: 0;
-            transition: opacity 0.5s ease;
+            transform: translateY(4px);
+            transition: all 0.8s ease;
             text-transform: uppercase;
+            pointer-events: none;
         }
 
-        #copy-status-cue.show { opacity: 0.85; }
+        #sealed-cue.show {
+            opacity: 0.75;
+            transform: translateY(0);
+        }
 
         @media (max-width: 768px) {
             #title { font-size: 2.2rem; }
             .math-annotation { font-size: 0.6rem; }
             .math-sub { font-size: 0.8rem; }
             #dedication-input { font-size: 1.05rem; }
-            #share-url-text { max-width: 170px; }
-            #bottom-dedication-container { bottom: 4%; }
+            #bottom-dedication-container { bottom: 4.5%; }
         }
     </style>
 
@@ -244,16 +196,11 @@
         <div class="math-sub">lim (t → ∞) · Φ = (1 + √5) / 2</div>
     </div>
 
-    <!-- 2. 树底雪原留言与智能链接 -->
+    <!-- 2. 树底雪原：纯净文字，无任何黑框 -->
     <div id="bottom-dedication-container">
-        <div id="dedication-hint">— Click text to write & pass this star —</div>
-        <div id="dedication-input" contenteditable="true" spellcheck="false" title="Click to write your message">— Write a starlight dedication —</div>
-        
-        <div id="share-card">
-            <span id="share-url-text"></span>
-            <button id="copy-btn">COPY</button>
-        </div>
-        <div id="copy-status-cue">Link Copied To Clipboard</div>
+        <div id="dedication-hint">— Click to pass this starlight —</div>
+        <div id="dedication-input" contenteditable="true" spellcheck="false">— Write a starlight dedication —</div>
+        <div id="sealed-cue">Link Copied · Sealed in Starlight</div>
     </div>
 
     <div id="webgl-canvas"></div>
@@ -262,7 +209,7 @@
         // ==========================================================
         // --- 0. 隐形音乐引擎 ---
         // ==========================================================
-        const AUDIO_URL = "winter story.mp3";
+        const AUDIO_URL = "https://cdn.pixabay.com/download/audio/2022/11/24/audio_34d1b9132d.mp3?filename=silent-night-piano-126895.mp3";
         const audio = new Audio(AUDIO_URL);
         audio.loop = true;
         audio.preload = "auto";
@@ -294,15 +241,12 @@
         });
 
         // ==========================================================
-        // --- 1. 纯字母语言轮播与智能链接识别 ---
+        // --- 1. 纯字母语言轮播与「回车即封存」极简链接复制 ---
         // ==========================================================
         const titleEl = document.getElementById('title');
         const dedicationEl = document.getElementById('dedication-input');
         const hintEl = document.getElementById('dedication-hint');
-        const shareCard = document.getElementById('share-card');
-        const shareUrlText = document.getElementById('share-url-text');
-        const copyBtn = document.getElementById('copy-btn');
-        const copyCue = document.getElementById('copy-status-cue');
+        const cueEl = document.getElementById('sealed-cue');
         const bottomContainer = document.getElementById('bottom-dedication-container');
 
         const greetings = [
@@ -328,7 +272,6 @@
 
         const params = new URLSearchParams(window.location.search);
         let incomingMsg = params.get('msg');
-        let currentShareLink = window.location.href;
 
         if (incomingMsg) {
             try { incomingMsg = decodeURIComponent(incomingMsg); } catch(e) {}
@@ -336,7 +279,7 @@
             setTimeout(() => { hintEl.style.opacity = '0.55'; }, 2000);
         }
 
-        function copyTextToClipboard(text) {
+        function copyToClipboard(text) {
             if (navigator.clipboard && window.isSecureContext) {
                 return navigator.clipboard.writeText(text);
             } else {
@@ -347,9 +290,10 @@
                 document.body.appendChild(textArea);
                 textArea.focus();
                 textArea.select();
-                return new Promise((resolve, reject) => {
-                    document.execCommand('copy') ? resolve() : reject();
+                return new Promise((resolve) => {
+                    document.execCommand('copy');
                     textArea.remove();
+                    resolve();
                 });
             }
         }
@@ -360,8 +304,7 @@
 
         dedicationEl.addEventListener('focus', function() {
             hintEl.style.opacity = '0';
-            shareCard.classList.remove('visible');
-            copyCue.classList.remove('show');
+            cueEl.classList.remove('show');
             if (this.innerText.trim() === "— Write a starlight dedication —") {
                 this.innerText = "";
             }
@@ -373,58 +316,40 @@
             }
         });
 
+        // 核心交互：敲击回车，后台静默复制，只浮现微光字样
         dedicationEl.addEventListener('keydown', function(e) {
             if (e.key === 'Enter') {
                 e.preventDefault();
                 this.blur();
 
                 const text = this.innerText.trim();
-                const isLocal = window.location.protocol === 'file:';
+                let shareUrl;
 
-                if (isLocal) {
-                    // 本地测试提醒
-                    currentShareLink = `[Notice] Deploy index.html online (Netlify/Vercel) to share! ?msg=${encodeURIComponent(text)}`;
-                    shareUrlText.innerText = `Deploy online to share link!`;
-                    shareCard.classList.add('visible');
-                    copyCue.innerText = "Please host online to share via Web";
-                    copyCue.classList.add('show');
-                    setTimeout(() => copyCue.classList.remove('show'), 3500);
+                if (window.location.protocol === 'file:') {
+                    const base = window.location.href.split('?')[0];
+                    shareUrl = text ? `${base}?msg=${encodeURIComponent(text)}` : base;
                 } else {
-                    // 正式公网环境：自动合成绝对网址
                     const newUrl = new URL(window.location.origin + window.location.pathname);
                     if (text && text !== "— Write a starlight dedication —") {
                         newUrl.searchParams.set('msg', text);
                     } else {
                         newUrl.searchParams.delete('msg');
                     }
-                    currentShareLink = newUrl.toString();
-                    window.history.replaceState(null, '', currentShareLink);
-
-                    shareUrlText.innerText = currentShareLink;
-                    shareCard.classList.add('visible');
-
-                    copyTextToClipboard(currentShareLink).then(() => {
-                        copyCue.innerText = "Link Copied To Clipboard!";
-                        copyCue.classList.add('show');
-                        setTimeout(() => copyCue.classList.remove('show'), 2500);
-                    }).catch(() => {
-                        copyCue.innerText = "Click 'COPY' Button Below";
-                        copyCue.classList.add('show');
-                    });
+                    shareUrl = newUrl.toString();
+                    window.history.replaceState(null, '', shareUrl);
                 }
+
+                // 直接静默复制进剪贴板
+                copyToClipboard(shareUrl).then(() => {
+                    cueEl.innerText = "Link Copied · Sealed in Starlight";
+                    cueEl.classList.add('show');
+                    setTimeout(() => cueEl.classList.remove('show'), 2600);
+                });
             }
         });
 
-        copyBtn.addEventListener('click', () => {
-            copyTextToClipboard(currentShareLink).then(() => {
-                copyCue.innerText = "Copied Successfully!";
-                copyCue.classList.add('show');
-                setTimeout(() => copyCue.classList.remove('show'), 2000);
-            });
-        });
-
         // ==========================================
-        // --- 2. 3D WebGL 引擎渲染管线 ---
+        // --- 2. 3D WebGL 渲染管线 ---
         // ==========================================
         const scene = new THREE.Scene();
         scene.fog = new THREE.FogExp2(0x03050d, 0.018);
@@ -491,7 +416,7 @@
             return new THREE.CanvasTexture(canvas);
         }
 
-        // 3D 黄金螺旋树
+        // 黄金螺旋树
         const treeGroup = new THREE.Group();
         treeGroup.position.y = -5.5;
 
@@ -556,7 +481,6 @@
 
         treeGroup.add(new THREE.Points(treeGeo, treeMat));
 
-        // 顶星
         const star = new THREE.Mesh(
             new THREE.IcosahedronGeometry(0.65, 1),
             new THREE.MeshBasicMaterial({ color: 0xffeed1 })
@@ -564,7 +488,6 @@
         star.position.set(0, treeH + 0.2, 0);
         treeGroup.add(star);
 
-        // 星河螺旋带
         const streamCount = 500;
         const streamGeo = new THREE.BufferGeometry();
         const streamPositions = new Float32Array(streamCount * 3);
@@ -595,12 +518,9 @@
         treeGroup.add(lightStream);
         scene.add(treeGroup);
 
-        // ==========================================
-        // --- 2. 真实雪原地形与自然金光漫射（杜绝硬边） ---
-        // ==========================================
+        // 自然起伏雪原与无缝金光融合
         scene.add(new THREE.AmbientLight(0x101b33, 1.4));
 
-        // 柔和起伏雪原地形
         const groundGeo = new THREE.PlaneGeometry(90, 90, 100, 100);
         groundGeo.rotateX(-Math.PI / 2);
         const posAttr = groundGeo.attributes.position;
@@ -613,13 +533,11 @@
             const x = posAttr.getX(i);
             const z = posAttr.getZ(i);
 
-            // 柔和微雪丘
             let y = Math.sin(x * 0.08) * Math.cos(z * 0.08) * 0.5 + Math.sin(x * 0.2 + z * 0.15) * 0.12;
             const dist = Math.sqrt(x * x + z * z);
             if (dist < 10) y *= (dist / 10);
             posAttr.setY(i, y);
 
-            // 顶点颜色渐变漫射：树底自然泛着香槟金色暖意，边缘与夜雪无缝融合，绝无生硬切面！
             const glowFactor = Math.max(0, 1 - dist / 11);
             const vertCol = cDeepSnow.clone().lerp(cWarmGlow, glowFactor * 0.85);
             groundColors[i * 3]     = vertCol.r;
@@ -640,7 +558,7 @@
         groundMesh.position.y = -6.0;
         scene.add(groundMesh);
 
-        // 落雪
+        // 漫天落雪
         const snowCount = 4200;
         const snowGeo = new THREE.BufferGeometry();
         const snowPositions = new Float32Array(snowCount * 3);
@@ -665,7 +583,6 @@
         }));
         scene.add(snowSystem);
 
-        // 渲染循环
         const clock = new THREE.Clock();
         function animate() {
             requestAnimationFrame(animate);
